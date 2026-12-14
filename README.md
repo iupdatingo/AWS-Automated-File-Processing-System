@@ -149,7 +149,7 @@ The full story is in [documentation/troubleshooting.md](documentation/troublesho
 ## What I learned
 
 * How S3 event notifications trigger Lambda, and that the trigger needs both the notification on the bucket *and* a permission on the function.
-* How to write a least-privilege IAM policy, so the Lambda can read only from `uploads/` and write only to `processed/` and `rejected/`.
+* How to write a [least-privilege IAM policy](iam/s3-policy.json), so the Lambda can read only from `uploads/` and write only to `processed/` and `rejected/`.
 * How to use boto3 to read, inspect and copy files in S3.
 * That CloudWatch is the first place to look, and that *no* logs tells you something too.
 * That AWS is very literal. Names, regions and capital letters all have to match exactly.
@@ -176,6 +176,8 @@ aws-automated-file-processing/
 ├── README.md
 ├── lambda/
 │   └── lambda_function.py      # the validation code
+├── iam/
+│   └── s3-policy.json          # the Lambda's S3 permissions
 ├── screenshots/                # evidence from the AWS console
 └── documentation/
     └── troubleshooting.md      # everything that went wrong, in detail
