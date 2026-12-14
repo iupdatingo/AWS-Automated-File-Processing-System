@@ -4,7 +4,7 @@ This is a record of everything that went wrong while I built this project, how I
 
 I've kept these notes honest, because I think the debugging taught me more about AWS than the parts that worked first time.
 
-\---
+---
 
 ## 1\. Files uploaded, then... nothing. Absolutely nothing.
 
@@ -43,9 +43,9 @@ Edited the event notification, changed the prefix to `uploads/` (lowercase, with
 * "No logs at all" and "logs with an error" are very different problems. No logs means the trigger never fired, so look at the trigger first, not the code.
 * Read what you actually typed, not what you think you typed.
 
-!\[Fixed event notification](../screenshots/event-notification-fixed.png)
+![Fixed event notification](../screenshots/s3-event-notification.jpg)
 
-\---
+---
 
 ## 2\. Two buckets, one project, zero clarity
 
@@ -68,7 +68,7 @@ Picked one bucket and made sure the same name appeared in all four places that n
 
 Copy and paste names. Don't retype them. And if a tutorial gives you an example name, it's an example, not a suggestion.
 
-\---
+---
 
 ## 3\. "The function execution role does not have permissions to call ListBucket on S3"
 
@@ -88,7 +88,7 @@ I added `s3:ListBucket` on the bucket ARN (`arn:aws:s3:::my-aws-file-processing-
 
 Not every warning is the problem. This one was a red herring, but it did make me actually understand the difference between bucket-level and object-level permissions.
 
-\---
+---
 
 ## 4\. My valid CSV kept getting rejected
 
@@ -100,6 +100,8 @@ I generated some sample employee data and pasted it into a CSV file. It looked f
 
 When I pasted the data into the spreadsheet, every line landed in the first column. So instead of three columns (`name`, `email`, `department`), each row was one long cell containing the whole line. When it was saved, the CSV effectively had one column with commas inside it, and the Lambda (correctly) said `department` was missing. And `email`. And everything else.
 
+![All the CSV data in one spreadsheet column](../screenshots/csv-all-in-one-column.jpg)
+
 **How I fixed it**
 
 Recreated the file properly so each field sat in its own column. The easiest way is to write the CSV in a plain text editor (Notepad or VS Code), or in a spreadsheet use **Data → Text to Columns** with a comma separator before saving.
@@ -108,7 +110,7 @@ Recreated the file properly so each field sat in its own column. The easiest way
 
 A CSV can look perfect in a spreadsheet and still be wrong underneath. If in doubt, open it in a text editor and check what's actually there.
 
-\---
+---
 
 ## 5\. Testing the rejections (the deliberate failures)
 
@@ -125,12 +127,12 @@ These were meant to fail, and I was weirdly pleased every time one did.
 A couple of notes:
 
 * The file type check only looks at the extension. A `.txt` file renamed to `.csv` would get past that check (though it would probably fail the column check). In a real system I'd inspect the contents too.
-* The size check uses `head\\\_object()`, so the Lambda rejects big files without downloading them first. That keeps it fast and cheap.
+* The size check uses `head_object()`, so the Lambda rejects big files without downloading them first. That keeps it fast and cheap.
 
-!\[Rejected files](../screenshots/rejected-upload.png)
-!\[Processed file](../screenshots/successful-upload.png)
+![Rejected files](../screenshots/s3-rejected-folder.jpg)
+![Processed file](../screenshots/s3-processed-folder.jpg)
 
-\---
+---
 
 ## Quick reference: symptom → where to look
 

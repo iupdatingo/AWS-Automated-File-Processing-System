@@ -4,9 +4,9 @@ A small serverless project where CSV files dropped into an S3 bucket get checked
 
 I built this to get proper hands-on experience with AWS. I'd read about S3, Lambda and IAM plenty of times, but I wanted to see how they actually fit together, and, as it turned out, how they fall apart when you get one setting slightly wrong.
 
-!\[Architecture](screenshots/s3-bucket.png)
+![S3 bucket with uploads, processed and rejected folders](screenshots/s3-bucket-folders.jpg)
 
-\---
+---
 
 ## What it does
 
@@ -28,7 +28,7 @@ upload → uploads/ → S3 event → Lambda validates the file
 
 The original file stays in `uploads/`. That's deliberate, because when something gets rejected I want the original there to look at.
 
-\---
+---
 
 ## AWS services used
 
@@ -41,30 +41,45 @@ The original file stays in `uploads/`. That's deliberate, because when something
 
 Everything runs in **Europe (London) `eu-west-2`**. I kept it deliberately simple: no EC2, no databases, no API Gateway.
 
-\---
+---
+
+## How it's set up
+
+<details>
+<summary>Screenshots: S3 trigger and Lambda function</summary>
+
+**S3 event notification that triggers the Lambda for new files in `uploads/`**
+![S3 event notification created](screenshots/s3-event-notification-created.jpg)
+![S3 event notification](screenshots/s3-event-notification.jpg)
+
+**The Lambda function code**
+![Lambda function code](screenshots/lambda-function-code.jpg)
+
+</details>
+
+---
 
 ## What counts as a valid file
 
 A valid file looks like this:
 
-csv
+```csv
 name,email,department
 John Smith,john@example.com,IT
 Sarah Jones,sarah@example.com,HR
 David Brown,david@example.com,Finance
-
-
+```
 
 The Lambda rejects a file if:
 
 * it doesn't end in `.csv`
-* it's bigger than 1 MB (checked with `head\\\_object()` before downloading, so big files don't waste time or money)
+* it's bigger than 1 MB (checked with `head_object()` before downloading, so big files don't waste time or money)
 * it isn't UTF-8 encoded
 * it's missing any of the `name`, `email` or `department` columns
 * any row has an empty required field
 * any email isn't in a basic valid format (it's a simple check, not a full email validator)
 
-\---
+---
 
 ## Testing
 
@@ -77,14 +92,43 @@ I tested it with one good file and four deliberately bad ones. Watching the bad 
 |`invalid-email.csv`|An email with no `@`|Rejected|
 |`employees.txt`|Not a CSV|Rejected|
 |`large-file.csv`|Over 1 MB|Rejected|
+|`employees_wrong_column.csv`|All the data in one column, so the required columns are missing|Rejected|
 
+### Results in S3
 
+**Valid file copied to `processed/`**
+![Processed folder](screenshots/s3-processed-folder.jpg)
 
-!\[Processed file](screenshots/successful-upload.png)
-!\[Rejected files](screenshots/rejected-upload.png)
-!\[CloudWatch logs](screenshots/cloudwatch-logs.png)
+**Bad files copied to `rejected/`**
+![Rejected folder](screenshots/s3-rejected-folder.jpg)
 
+### What CloudWatch logged
 
+<details>
+<summary>CloudWatch logs for each test file</summary>
+
+**Valid file: processed**
+![CloudWatch: valid file](screenshots/cloudwatch-valid-file.jpg)
+
+**Missing column: rejected**
+![CloudWatch: missing column](screenshots/cloudwatch-missing-column.jpg)
+
+**Invalid email: rejected**
+![CloudWatch: invalid email](screenshots/cloudwatch-invalid-email.jpg)
+
+**Not a CSV: rejected**
+![CloudWatch: invalid file type](screenshots/cloudwatch-invalid-file-type.jpg)
+
+**Over 1 MB: rejected**
+![CloudWatch: file too large](screenshots/cloudwatch-file-too-large.jpg)
+
+**Wrong columns: rejected**
+![CloudWatch: wrong columns](screenshots/cloudwatch-wrong-columns.jpg)
+
+**Lambda error count and success rate**
+![Lambda errors and success rate](screenshots/lambda-errors-and-success-rate.jpg)
+
+</details>
 
 ## Things that went wrong (and what they taught me)
 
@@ -100,7 +144,7 @@ The full story is in [documentation/troubleshooting.md](documentation/troublesho
 
 **The ListBucket warning.** The Lambda console warned that the role couldn't call `ListBucket`. I assumed this was my big problem. It wasn't, but it did teach me the difference between bucket-level and object-level permissions.
 
-\---
+---
 
 ## What I learned
 
@@ -110,7 +154,7 @@ The full story is in [documentation/troubleshooting.md](documentation/troublesho
 * That CloudWatch is the first place to look, and that *no* logs tells you something too.
 * That AWS is very literal. Names, regions and capital letters all have to match exactly.
 
-\---
+---
 
 ## What I'd improve next
 
@@ -123,28 +167,21 @@ If this were going into production, I'd look at:
 * **Terraform:** to build the whole setup from code rather than clicking through the console.
 * **Automated tests:** for the validation logic.
 
-\---
+---
 
 ## Repository layout
 
-
-
+```
 aws-automated-file-processing/
 ├── README.md
-├── lambda/
-│   └── lambda\_function.py      # the validation code
-├── iam/
-│   └── s3-policy.json          # the Lambda's S3 permissions
-├── test-files/                 # the files I tested with
 ├── screenshots/                # evidence from the AWS console
 └── documentation/
-└── troubleshooting.md      # everything that went wrong, in detail
-
-
+    └── troubleshooting.md      # everything that went wrong, in detail
+```
 
 All the data in this project is made up. There are no credentials, keys or real employee details anywhere in this repository.
 
-\---
+---
 
 ## Final thoughts
 
