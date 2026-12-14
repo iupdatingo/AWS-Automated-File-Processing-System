@@ -14,7 +14,7 @@ Imagine a company that receives CSV files of employee details. Instead of someon
 
 1. A file is uploaded to the `uploads/` folder in S3.
 2. S3 notices and triggers a Lambda function.
-3. The Lambda (written in Python) checks the file.
+3. The Lambda ([written in Python](lambda/lambda_function.py)) checks the file.
 4. If the file is fine, it's copied to `processed/`.
 5. If it isn't, it's copied to `rejected/`, and the reasons are logged.
 6. CloudWatch keeps a record of everything that happened.
@@ -174,6 +174,8 @@ If this were going into production, I'd look at:
 ```
 aws-automated-file-processing/
 ├── README.md
+├── lambda/
+│   └── lambda_function.py      # the validation code
 ├── screenshots/                # evidence from the AWS console
 └── documentation/
     └── troubleshooting.md      # everything that went wrong, in detail
