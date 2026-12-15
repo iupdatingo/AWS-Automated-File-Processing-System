@@ -14,7 +14,7 @@ Imagine a company that receives CSV files of employee details. Instead of someon
 
 1. A file is uploaded to the `uploads/` folder in S3.
 2. S3 notices and triggers a Lambda function.
-3. The Lambda (written in Python) checks the file.
+3. The Lambda ([written in Python](lambda/lambda_function.py)) checks the file.
 4. If the file is fine, it's copied to `processed/`.
 5. If it isn't, it's copied to `rejected/`, and the reasons are logged.
 6. CloudWatch keeps a record of everything that happened.
@@ -149,7 +149,7 @@ The full story is in [documentation/troubleshooting.md](documentation/troublesho
 ## What I learned
 
 * How S3 event notifications trigger Lambda, and that the trigger needs both the notification on the bucket *and* a permission on the function.
-* How to write a least-privilege IAM policy, so the Lambda can read only from `uploads/` and write only to `processed/` and `rejected/`.
+* How to write a [least-privilege IAM policy](iam/s3-policy.json), so the Lambda can read only from `uploads/` and write only to `processed/` and `rejected/`.
 * How to use boto3 to read, inspect and copy files in S3.
 * That CloudWatch is the first place to look, and that *no* logs tells you something too.
 * That AWS is very literal. Names, regions and capital letters all have to match exactly.
@@ -174,6 +174,10 @@ If this were going into production, I'd look at:
 ```
 aws-automated-file-processing/
 ├── README.md
+├── lambda/
+│   └── lambda_function.py      # the validation code
+├── iam/
+│   └── s3-policy.json          # the Lambda's S3 permissions
 ├── screenshots/                # evidence from the AWS console
 └── documentation/
     └── troubleshooting.md      # everything that went wrong, in detail
